@@ -22,7 +22,6 @@ from soar_sdk.exceptions import ActionFailure, AssetMisconfiguration
 from src import helper
 from src.app import Asset, app
 
-
 app_module = importlib.import_module("src.app")
 domain_action = importlib.import_module("src.actions.whois_domain")
 ip_action = importlib.import_module("src.actions.whois_ip")

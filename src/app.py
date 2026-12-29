@@ -26,7 +26,6 @@ from .actions.whois_domain import (
 from .actions.whois_ip import WhoisIpSummary, whois_ip
 from .helper import fetch_whois_info, is_ip, lookup_ip
 
-
 logger = getLogger()
 
 

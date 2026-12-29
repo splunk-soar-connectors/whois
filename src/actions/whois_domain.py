@@ -46,7 +46,6 @@ from ..helper import (
     response_has_no_contact_data,
 )
 
-
 logger = getLogger()
 host_adapter = TypeAdapter(Host)
 

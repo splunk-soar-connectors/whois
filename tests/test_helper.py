@@ -24,7 +24,6 @@ from soar_sdk.exceptions import ActionFailure
 from src import helper
 from src.consts import CACHE_DATA, CACHE_UPDATE_TIME, ISO_TIME_FORMAT
 
-
 MINIMAL_SUFFIX_LIST = "// ===BEGIN ICANN DOMAINS===\ncom\nuk\nco.uk\n"
 
 

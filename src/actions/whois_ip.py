@@ -25,7 +25,6 @@ from soar_sdk.params import Param, Params
 
 from ..helper import is_ip, lookup_ip, make_json_safe
 
-
 logger = getLogger()
 
 
