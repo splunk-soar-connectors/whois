@@ -39,18 +39,12 @@ class WhoisIpParams(Params):
 
 
 class NetworkOutput(PermissiveActionOutput):
-    abuse_emails: list[str] | None = OutputField(
-        cef_types=["email"], column_name="Abuse Emails"
-    )
+    abuse_emails: list[str] | None = OutputField(cef_types=["email"], column_name="Abuse Emails")
     address: str | None = OutputField(
         example_values=["1600 AmphiLane Markway"], column_name="Address"
     )
-    cidr: str | None = OutputField(
-        example_values=["127.127.127.127/20"], column_name="CIDR"
-    )
-    city: str | None = OutputField(
-        example_values=["San Franscisco"], column_name="City"
-    )
+    cidr: str | None = OutputField(example_values=["127.127.127.127/20"], column_name="CIDR")
+    city: str | None = OutputField(example_values=["San Franscisco"], column_name="City")
     country: str | None = OutputField(example_values=["US"], column_name="Country")
     created: str | None = OutputField(column_name="Created")
     description: str | None = OutputField(
@@ -62,26 +56,16 @@ class NetworkOutput(PermissiveActionOutput):
         column_name="Emails",
     )
     handle: str | None = OutputField(example_values=["NET-8-8-8-0-1"])
-    name: str | None = OutputField(
-        example_values=["LVLT-GOGL-8-8-8"], column_name="Name"
-    )
-    postal_code: str | None = OutputField(
-        example_values=["94043"], column_name="Postal Code"
-    )
+    name: str | None = OutputField(example_values=["LVLT-GOGL-8-8-8"], column_name="Name")
+    postal_code: str | None = OutputField(example_values=["94043"], column_name="Postal Code")
     range: str | None = OutputField(
         example_values=["127.127.127.127 - 127.127.143.255"],
         column_name="Range",
     )
     state: str | None = OutputField(example_values=["CA"], column_name="State")
-    tech_emails: list[str] | None = OutputField(
-        cef_types=["email"], column_name="Tech Emails"
-    )
-    updated: str | None = OutputField(
-        example_values=["2014-03-14"], column_name="Updated"
-    )
-    misc_emails: list[str] | None = OutputField(
-        cef_types=["email"], column_name="Misc Emails"
-    )
+    tech_emails: list[str] | None = OutputField(cef_types=["email"], column_name="Tech Emails")
+    updated: str | None = OutputField(example_values=["2014-03-14"], column_name="Updated")
+    misc_emails: list[str] | None = OutputField(cef_types=["email"], column_name="Misc Emails")
 
 
 class NirContactOutput(PermissiveActionOutput):
@@ -129,18 +113,12 @@ class WhoisIpOutput(PermissiveActionOutput):
     asn_country_code: str | None = OutputField(
         example_values=["US"], column_name="ASN Country Code"
     )
-    asn_date: str | None = OutputField(
-        example_values=["2000-04-27"], column_name="ASN Date"
-    )
+    asn_date: str | None = OutputField(example_values=["2000-04-27"], column_name="ASN Date")
     asn_description: str | None = None
-    asn_registry: str | None = OutputField(
-        example_values=["apnic"], column_name="ASN Registry"
-    )
+    asn_registry: str | None = OutputField(example_values=["apnic"], column_name="ASN Registry")
     nets: list[NetworkOutput] | None = None
     nir: NirOutput | None = None
-    query: str | None = OutputField(
-        cef_types=["ip", "ipv6"], example_values=["127.127.127.127"]
-    )
+    query: str | None = OutputField(cef_types=["ip", "ipv6"], example_values=["127.127.127.127"])
     raw: str | None = None
     raw_referral: str | None = None
     referral: str | None = None
@@ -190,14 +168,8 @@ def whois_ip(params: WhoisIpParams, soar: SOARClient, asset) -> WhoisIpOutput:
         message_parts.append("Nets:")
         for network in response["nets"]:
             summary_network = WhoisIpSummaryNetwork(
-                range=(
-                    str(network["range"]) if network.get("range") is not None else None
-                ),
-                address=(
-                    str(network["address"])
-                    if network.get("address") is not None
-                    else None
-                ),
+                range=(str(network["range"]) if network.get("range") is not None else None),
+                address=(str(network["address"]) if network.get("address") is not None else None),
             )
             summary_networks.append(summary_network)
             message_parts.append(f"Range: {summary_network.range}")

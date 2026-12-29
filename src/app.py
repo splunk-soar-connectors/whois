@@ -46,9 +46,7 @@ class Asset(BaseAsset):
     )
     allow_public_fallback: bool = AssetField(
         required=False,
-        description=(
-            "Allow public WHOIS fallback when a configured server cannot be queried"
-        ),
+        description=("Allow public WHOIS fallback when a configured server cannot be queried"),
         default=False,
         category=FieldCategory.CONNECTIVITY,
     )
@@ -101,9 +99,7 @@ def test_connectivity(asset: Asset) -> None:
                 configured_error.message,
             )
             if not asset.allow_public_fallback:
-                raise AssetMisconfiguration(
-                    configured_error.message
-                ) from configured_error
+                raise AssetMisconfiguration(configured_error.message) from configured_error
             logger.progress(
                 "Configured WHOIS server failed; querying public WHOIS for '%s'",
                 target,

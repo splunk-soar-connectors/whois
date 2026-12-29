@@ -108,37 +108,27 @@ class ContactsOutput(PermissiveActionOutput):
 
 class WhoisDomainOutput(PermissiveActionOutput):
     contacts: ContactsOutput | None = None
-    creation_date: list[str] | None = OutputField(
-        example_values=["1997-09-15T04:00:00"]
-    )
+    creation_date: list[str] | None = OutputField(example_values=["1997-09-15T04:00:00"])
     emails: list[str] | None = OutputField(
         cef_types=["email"],
         example_values=["abusecomplaints@testmonitor.com"],
     )
-    expiration_date: list[str] | None = OutputField(
-        example_values=["2020-09-14T04:00:00"]
-    )
+    expiration_date: list[str] | None = OutputField(example_values=["2020-09-14T04:00:00"])
     id: list[str] | None = OutputField(example_values=["2138514_DOMAIN_COM-VRSN"])
     nameservers: list[str] | None = OutputField(example_values=["NS4.EXAMPLE.COM"])
     raw: list[str] | None = None
     registrar: list[str] | None = OutputField(example_values=["TestMonitor Inc."])
     status: list[str] | None = OutputField(
-        example_values=[
-            "serverUpdateProhibited https://icann.org/epp#serverUpdateProhibited"
-        ]
+        example_values=["serverUpdateProhibited https://icann.org/epp#serverUpdateProhibited"]
     )
     updated_date: list[str] | None = OutputField(example_values=["2018-02-21T18:36:40"])
-    whois_server: list[str] | None = OutputField(
-        example_values=["whois.testmonitor.com"]
-    )
+    whois_server: list[str] | None = OutputField(example_values=["whois.testmonitor.com"])
     queried_domain: str | None = OutputField(cef_types=["domain", "url"])
     status_message: str | None = None
 
 
 class WhoisDomainSummary(ActionOutput):
-    domain: str = OutputField(
-        cef_types=["domain", "url"], example_values=["example.com"]
-    )
+    domain: str = OutputField(cef_types=["domain", "url"], example_values=["example.com"])
     city: str | None = None
     country: str | None = None
     name: str | None = None
@@ -158,9 +148,7 @@ def render_whois_domain(outputs: list[WhoisDomainOutput]) -> dict:
     }
 
 
-def whois_domain(
-    params: WhoisDomainParams, soar: SOARClient, asset
-) -> WhoisDomainOutput:
+def whois_domain(params: WhoisDomainParams, soar: SOARClient, asset) -> WhoisDomainOutput:
     """Execute a WHOIS lookup on a URL or domain."""
     if is_ip(params.domain):
         raise ActionFailure("Parameter 'domain' failed validation")
@@ -206,18 +194,14 @@ def whois_domain(
 
     summary_values = {"domain": domain}
     if response_has_no_contact_data(response, domain):
-        message = (
-            f"{WHOIS_SUCC_QUERY}, but, {WHOIS_ERROR_QUERY_RETURNED_NO_CONTACTS_DATA}."
-        )
+        message = f"{WHOIS_SUCC_QUERY}, but, {WHOIS_ERROR_QUERY_RETURNED_NO_CONTACTS_DATA}."
     elif registrant := (response.get("contacts") or {}).get("registrant"):
         for key in ("organization", "name", "city", "country"):
             if registrant.get(key) is not None:
                 summary_values[key] = str(registrant[key]).replace("\x00", "\\u0000")
         message = ""
     else:
-        message = (
-            f"{WHOIS_SUCC_QUERY}, but, {WHOIS_SUCC_QUERY_RETURNED_NO_REGISTRANT_DATA}."
-        )
+        message = f"{WHOIS_SUCC_QUERY}, but, {WHOIS_SUCC_QUERY_RETURNED_NO_REGISTRANT_DATA}."
 
     soar.set_summary(WhoisDomainSummary(**summary_values))
     soar.set_message(message)

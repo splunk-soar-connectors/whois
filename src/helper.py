@@ -56,7 +56,9 @@ logger = getLogger()
 def error_message_from_exception(error: Exception) -> str:
     """Return the legacy connector's compact exception message format."""
     error_code = None
-    error_message: object = "Error message unavailable. Please check the asset configuration and|or action parameters"
+    error_message: object = (
+        "Error message unavailable. Please check the asset configuration and|or action parameters"
+    )
 
     if len(error.args) > 1:
         error_code = error.args[0]
@@ -107,9 +109,7 @@ def monkey_patched_whois_request(domain: str, server: str, port: int = 43) -> st
     from charset_normalizer import detect  # noqa: PLC0415
 
     _validate_whois_query(domain)
-    sock = socket.create_connection(
-        (server, port), timeout=WHOIS_SOCKET_TIMEOUT_SECONDS
-    )
+    sock = socket.create_connection((server, port), timeout=WHOIS_SOCKET_TIMEOUT_SECONDS)
     try:
         sock.sendall(f"{domain}\r\n".encode())
         response = bytearray()
@@ -119,9 +119,7 @@ def monkey_patched_whois_request(domain: str, server: str, port: int = 43) -> st
                 break
             response.extend(data)
         if len(response) == WHOIS_MAX_RESPONSE_BYTES:
-            raise ValueError(
-                f"WHOIS response exceeds {WHOIS_MAX_RESPONSE_BYTES} byte limit"
-            )
+            raise ValueError(f"WHOIS response exceeds {WHOIS_MAX_RESPONSE_BYTES} byte limit")
     finally:
         sock.close()
 
@@ -196,9 +194,7 @@ def _cache_state(asset: Asset) -> dict[str, Any]:
         return current
 
     migrated = {
-        key: legacy[key]
-        for key in (CACHE_DATA, CACHE_UPDATE_TIME)
-        if legacy.get(key) is not None
+        key: legacy[key] for key in (CACHE_DATA, CACHE_UPDATE_TIME) if legacy.get(key) is not None
     }
     if migrated:
         current.update(migrated)
@@ -215,9 +211,9 @@ def _should_update_cache(
         return True
 
     try:
-        updated_at = datetime.datetime.strptime(
-            str(last_updated), ISO_TIME_FORMAT
-        ).replace(tzinfo=datetime.UTC)
+        updated_at = datetime.datetime.strptime(str(last_updated), ISO_TIME_FORMAT).replace(
+            tzinfo=datetime.UTC
+        )
     except ValueError:
         return True
 
@@ -253,12 +249,8 @@ def _fetch_suffix_list() -> str:
                 raise ValueError("Public Suffix List exceeds the size limit")
             return response.content.decode("utf-8")
         except Exception as error:
-            logger.debug(
-                "Unable to fetch the Public Suffix List from %s: %s", url, error
-            )
-    raise RuntimeError(
-        "Unable to fetch the Public Suffix List from all configured URLs"
-    )
+            logger.debug("Unable to fetch the Public Suffix List from %s: %s", url, error)
+    raise RuntimeError("Unable to fetch the Public Suffix List from all configured URLs")
 
 
 def _get_bundled_suffix_list() -> str:
@@ -271,9 +263,7 @@ def _get_bundled_suffix_list() -> str:
 def _extract_with_suffix_list(hostname: str, suffix_list: str) -> Any:
     import tldextract  # noqa: PLC0415
 
-    with tempfile.NamedTemporaryFile(
-        mode="w", encoding="utf-8", suffix=".dat"
-    ) as suffix_file:
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".dat") as suffix_file:
         suffix_file.write(suffix_list)
         suffix_file.flush()
         extract = tldextract.TLDExtract(
@@ -288,9 +278,7 @@ def _store_suffix_list(asset: Asset, state: dict[str, Any], suffix_list: str) ->
     compressed = gzip.compress(suffix_list.encode("utf-8"), mtime=0)
     updated_state = dict(state)
     updated_state[CACHE_DATA] = base64.b64encode(compressed).decode("ascii")
-    updated_state[CACHE_UPDATE_TIME] = datetime.datetime.now(datetime.UTC).strftime(
-        ISO_TIME_FORMAT
-    )
+    updated_state[CACHE_UPDATE_TIME] = datetime.datetime.now(datetime.UTC).strftime(ISO_TIME_FORMAT)
     _save_suffix_cache(asset, updated_state)
 
 
@@ -344,12 +332,9 @@ def fetch_whois_info(
                 detail = error_message_from_exception(error)
                 if not allow_public_fallback:
                     raise ActionFailure(
-                        f"Failed to query the configured WHOIS server "
-                        f"'{server_hostname}': {detail}"
+                        f"Failed to query the configured WHOIS server '{server_hostname}': {detail}"
                     ) from error
-                logger.debug(
-                    "Configured WHOIS server failed; trying public WHOIS fallback"
-                )
+                logger.debug("Configured WHOIS server failed; trying public WHOIS fallback")
                 response = pythonwhois.get_whois(domain)
             else:
                 response = pythonwhois.parse.parse_raw_whois(raw_response)
@@ -370,8 +355,7 @@ def response_has_no_contact_data(response: dict[str, Any], domain: str) -> bool:
     """Keep parsed contacts even when an untrusted raw line says no data."""
     contacts = response.get("contacts") or {}
     if any(
-        contacts.get(contact_type)
-        for contact_type in ("admin", "tech", "registrant", "billing")
+        contacts.get(contact_type) for contact_type in ("admin", "tech", "registrant", "billing")
     ):
         return False
 
@@ -380,10 +364,7 @@ def response_has_no_contact_data(response: dict[str, Any], domain: str) -> bool:
         raw_response = [raw_response]
     for line in raw_response:
         lowered = str(line).lower()
-        if (
-            "domain not found" in lowered
-            or f"no match for '{domain}'".lower() in lowered
-        ):
+        if "domain not found" in lowered or f"no match for '{domain}'".lower() in lowered:
             return True
     return True
 

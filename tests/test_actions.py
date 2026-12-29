@@ -48,9 +48,7 @@ def test_asset_uses_sdk_runtime_defaults_and_network_types():
     assert asset.server is None
     assert asset.allow_public_fallback is False
     assert asset.test_connectivity_target == "1.1.1.1"
-    assert Asset(update_days=14, server=" WHOIS.EXAMPLE.COM. ").server == (
-        "whois.example.com"
-    )
+    assert Asset(update_days=14, server=" WHOIS.EXAMPLE.COM. ").server == ("whois.example.com")
 
     with pytest.raises(ValidationError, match="non-zero positive integer"):
         Asset(update_days=0)
@@ -113,10 +111,7 @@ def test_connectivity_fails_closed_and_logs_configured_server_error(monkeypatch)
         app_module.test_connectivity.__wrapped__(asset)
 
     assert warning_messages == [
-        (
-            "Configured WHOIS server 'whois.internal' failed for '1.1.1.1': "
-            "connection refused"
-        )
+        ("Configured WHOIS server 'whois.internal' failed for '1.1.1.1': connection refused")
     ]
 
 
@@ -147,16 +142,11 @@ def test_connectivity_honors_public_fallback_for_ip_target(monkeypatch):
     app_module.test_connectivity.__wrapped__(asset)
 
     assert public_calls == ["1.1.1.1"]
-    assert info_messages == [
-        "Test Connectivity passed using public WHOIS for '1.1.1.1'"
-    ]
+    assert info_messages == ["Test Connectivity passed using public WHOIS for '1.1.1.1'"]
 
 
 def test_domain_output_preserves_legacy_contact_parent_datapaths():
-    datapaths = {
-        field["data_path"]
-        for field in domain_action.WhoisDomainOutput._to_json_schema()
-    }
+    datapaths = {field["data_path"] for field in domain_action.WhoisDomainOutput._to_json_schema()}
 
     assert "action_result.data.*.contacts.admin" in datapaths
     assert "action_result.data.*.contacts.admin.email" in datapaths
@@ -187,10 +177,7 @@ def test_domain_output_models_upstream_collection_shapes_without_warnings(
 
     assert warnings == []
     assert output.contacts.billing.email == "billing@example.com"
-    datapaths = {
-        field["data_path"]
-        for field in domain_action.WhoisDomainOutput._to_json_schema()
-    }
+    datapaths = {field["data_path"] for field in domain_action.WhoisDomainOutput._to_json_schema()}
     assert "action_result.data.*.creation_date.*" in datapaths
     assert "action_result.data.*.emails.*" in datapaths
     assert "action_result.data.*.raw.*" in datapaths
@@ -214,9 +201,7 @@ def test_whois_domain_preserves_contacts_despite_raw_marker(monkeypatch):
         "whois_server": ["whois.example"],
     }
     monkeypatch.setattr(domain_action.time, "sleep", lambda _seconds: None)
-    monkeypatch.setattr(
-        domain_action, "get_domain", lambda _value, _asset: "example.com"
-    )
+    monkeypatch.setattr(domain_action, "get_domain", lambda _value, _asset: "example.com")
     monkeypatch.setattr(domain_action, "configure_pythonwhois", lambda: None)
     monkeypatch.setattr(domain_action, "fetch_whois_info", lambda *_args: response)
     soar = FakeSoar()
@@ -258,9 +243,7 @@ def test_whois_domain_params_reject_control_characters(domain):
 @pytest.mark.parametrize("normalized_domain", ["", "not a domain"])
 def test_whois_domain_rejects_invalid_normalized_domain(monkeypatch, normalized_domain):
     monkeypatch.setattr(domain_action.time, "sleep", lambda _seconds: None)
-    monkeypatch.setattr(
-        domain_action, "get_domain", lambda _value, _asset: normalized_domain
-    )
+    monkeypatch.setattr(domain_action, "get_domain", lambda _value, _asset: normalized_domain)
     monkeypatch.setattr(
         domain_action,
         "configure_pythonwhois",
@@ -284,9 +267,7 @@ def test_whois_domain_does_not_follow_referral_without_contacts(monkeypatch):
     calls = []
     response = {"whois_server": ["whois.referral.example"], "raw": ["no data"]}
     monkeypatch.setattr(domain_action.time, "sleep", lambda _seconds: None)
-    monkeypatch.setattr(
-        domain_action, "get_domain", lambda _value, _asset: "example.com"
-    )
+    monkeypatch.setattr(domain_action, "get_domain", lambda _value, _asset: "example.com")
     monkeypatch.setattr(domain_action, "configure_pythonwhois", lambda: None)
     monkeypatch.setattr(
         domain_action,
@@ -315,9 +296,7 @@ def test_whois_domain_follows_referral_when_contacts_lack_registrant(monkeypatch
         ]
     )
     monkeypatch.setattr(domain_action.time, "sleep", lambda _seconds: None)
-    monkeypatch.setattr(
-        domain_action, "get_domain", lambda _value, _asset: "example.com"
-    )
+    monkeypatch.setattr(domain_action, "get_domain", lambda _value, _asset: "example.com")
     monkeypatch.setattr(domain_action, "configure_pythonwhois", lambda: None)
     monkeypatch.setattr(
         domain_action,
@@ -377,9 +356,7 @@ def test_whois_ip_output_models_email_and_nir_shapes_without_warnings(monkeypatc
     assert warnings == []
     assert output.nets[0].emails == ["network@example.com"]
     assert output.nir.nets[0].contacts.admin.email == "admin@example.com"
-    datapaths = {
-        field["data_path"] for field in ip_action.WhoisIpOutput._to_json_schema()
-    }
+    datapaths = {field["data_path"] for field in ip_action.WhoisIpOutput._to_json_schema()}
     assert "action_result.data.*.nets.*.emails.*" in datapaths
     assert "action_result.data.*.nir.query" in datapaths
     assert "action_result.data.*.nir.nets.*.nameservers.*" in datapaths

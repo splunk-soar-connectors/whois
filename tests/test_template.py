@@ -24,11 +24,7 @@ def test_whois_domain_template_renders_sdk_context():
             [
                 FileSystemLoader(templates),
                 DictLoader(
-                    {
-                        "widgets/widget_template.html": (
-                            "{% block widget_content %}{% endblock %}"
-                        )
-                    }
+                    {"widgets/widget_template.html": ("{% block widget_content %}{% endblock %}")}
                 ),
             ]
         ),
@@ -67,11 +63,7 @@ def test_whois_domain_template_escapes_context_menu_values():
             [
                 FileSystemLoader(templates),
                 DictLoader(
-                    {
-                        "widgets/widget_template.html": (
-                            "{% block widget_content %}{% endblock %}"
-                        )
-                    }
+                    {"widgets/widget_template.html": ("{% block widget_content %}{% endblock %}")}
                 ),
             ]
         ),
@@ -89,9 +81,7 @@ def test_whois_domain_template_escapes_context_menu_values():
                 "data": {
                     "contacts": {
                         "admin": {"email": "x');alert(document.domain);//@example.com"},
-                        "registrant": {
-                            "email": "owner');alert(document.domain);//@example.com"
-                        },
+                        "registrant": {"email": "owner');alert(document.domain);//@example.com"},
                     },
                     "raw": None,
                 },

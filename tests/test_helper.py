@@ -79,9 +79,7 @@ class FakeWhoisSocket:
 
 def test_get_domain_uses_fresh_state_without_fetching(monkeypatch):
     now = datetime.datetime.now(datetime.UTC).strftime(ISO_TIME_FORMAT)
-    asset = make_asset(
-        current={CACHE_DATA: encoded_suffix_list(), CACHE_UPDATE_TIME: now}
-    )
+    asset = make_asset(current={CACHE_DATA: encoded_suffix_list(), CACHE_UPDATE_TIME: now})
     monkeypatch.setattr(
         helper,
         "_fetch_suffix_list",
@@ -115,9 +113,7 @@ def test_whois_request_rejects_invalid_queries_before_connecting(monkeypatch, qu
     monkeypatch.setattr(
         helper.socket,
         "create_connection",
-        lambda *_args, **_kwargs: pytest.fail(
-            "invalid queries must be rejected before connecting"
-        ),
+        lambda *_args, **_kwargs: pytest.fail("invalid queries must be rejected before connecting"),
     )
 
     with pytest.raises(ValueError, match="WHOIS query"):
@@ -149,10 +145,7 @@ def test_successful_refresh_persists_data_and_timestamp_together(monkeypatch):
 
     assert helper.get_domain("www.example.com", asset) == "example.com"
     assert len(asset.cache_state.saved) == 1
-    assert (
-        helper._load_cached_suffix_list(asset.cache_state.current)
-        == MINIMAL_SUFFIX_LIST
-    )
+    assert helper._load_cached_suffix_list(asset.cache_state.current) == MINIMAL_SUFFIX_LIST
     assert CACHE_UPDATE_TIME in asset.cache_state.current
 
 
@@ -273,9 +266,7 @@ def test_oversized_optional_cache_does_not_prevent_domain_lookup(monkeypatch, le
     assert len(encoded.encode()) > 65_536
     cached = {
         CACHE_DATA: encoded,
-        CACHE_UPDATE_TIME: datetime.datetime.now(datetime.UTC).strftime(
-            ISO_TIME_FORMAT
-        ),
+        CACHE_UPDATE_TIME: datetime.datetime.now(datetime.UTC).strftime(ISO_TIME_FORMAT),
     }
     asset = make_asset(legacy=cached if legacy else None)
     monkeypatch.setattr(helper, "_fetch_suffix_list", lambda: suffix_list)
